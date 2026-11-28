@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC
+ "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<!--
+  OPTIONAL branded Polkit action for TuxPilot (install with `tuxpilot install-polkit`).
+
+  TuxPilot elevates approved commands with:
+      pkexec /usr/bin/env PATH=... /bin/sh -c "<script>"
+  Without this file pkexec uses the stock org.freedesktop.policykit.exec action;
+  with it, the password prompt carries TuxPilot's message instead.
+
+  SECURITY: every default below is `auth_admin`, which asks for an administrator
+  password on EVERY run. Never change these to `yes` (passwordless root shell for
+  any process running as you) or `auth_admin_keep` (a cached grant that any
+  same-user process can reuse for several minutes). TuxPilot's test suite and
+  `tuxpilot install-polkit` both refuse a policy that does.
+
+  Note: Polkit matches by program path, so this message is also shown for any
+  other software that runs `pkexec /usr/bin/env ...`. The authorization level is
+  no weaker than the stock action.
+-->
+<policyconfig>
+  <vendor>TuxPilot</vendor>
+  <vendor_url>https://github.com/1thing2say/tpilot</vendor_url>
+  <icon_name>utilities-terminal</icon_name>
+
+  <action id="org.tuxpilot.pkexec.run">
+    <description>Run administrator commands approved in TuxPilot</description>
+    <message>Authentication is required to run the commands you approved in TuxPilot as administrator</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/env</annotate>
+    <annotate key="org.freedesktop.policykit.exec.allow_gui">true</annotate>
+  </action>
+</policyconfig>

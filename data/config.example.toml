@@ -1,0 +1,45 @@
+# TuxPilot user configuration
+# Copy to ~/.config/tuxpilot/config.toml. Every key is optional.
+# User settings can only ADD restrictions: the built-in blocklists always apply.
+
+# --- LLM context guardrails -------------------------------------------------
+# Max bytes / lines a single diagnostic output may return to the LLM.
+max_output_bytes = 32768
+max_output_lines = 200
+# Per diagnostic command timeout (seconds).
+command_timeout_sec = 20
+
+# --- Approval flow ----------------------------------------------------------
+# How long a proposal waits for your decision before it is withdrawn.
+approval_timeout_sec = 300
+# Hard limit on how long an approved script may run.
+execution_timeout_sec = 900
+
+# --- Command policy ---------------------------------------------------------
+# Extra regular expressions (Python `re` syntax). A proposal whose commands
+# match any of them is refused outright, even if you click Approve.
+extra_blocked_patterns = [
+    # '\bsnap\s+remove\b',
+    # '\bdocker\s+system\s+prune\b',
+]
+
+# --- read_config_file policy ------------------------------------------------
+# Directories the LLM may read text files from (symlinks are resolved first).
+allowed_read_paths = ["/etc/", "/var/log/", "~/.config/"]
+# Additional never-readable paths. Trailing "/" = whole directory; globs allowed.
+extra_blocked_read_paths = [
+    # "~/.config/my-secret-app/",
+    # "/etc/myapp/*.conf",
+]
+# Mask `password = ...`, `token: ...` and user:pass@ URLs in file contents.
+redact_secrets = true
+
+# --- Audit log (~/.local/share/tuxpilot/audit.jsonl) ------------------------
+# Rotate when the log reaches this size; delete rotated logs older than N days.
+audit_max_bytes = 5242880
+audit_retention_days = 30
+
+# --- IPC ----------------------------------------------------------------------
+# Leave empty for the default: $XDG_RUNTIME_DIR/tuxpilot.sock, or
+# /tmp/tuxpilot-$UID/tuxpilot.sock inside a private 0700 directory.
+socket_path = ""

@@ -1,0 +1,19 @@
+[Unit]
+Description=TuxPilot approval daemon (human-in-the-loop review of AI-proposed fixes)
+Documentation=https://github.com/1thing2say/tpilot
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+Type=simple
+# `tuxpilot install-mcp` replaces @TUXPILOT_UI@ with the absolute path of the
+# venv's tuxpilot-ui when it installs this unit to ~/.config/systemd/user/.
+ExecStart=@TUXPILOT_UI@ --background
+PassEnvironment=DISPLAY WAYLAND_DISPLAY XAUTHORITY DBUS_SESSION_BUS_ADDRESS
+Restart=on-failure
+RestartSec=3
+# NoNewPrivileges is deliberately NOT set: it would break pkexec (setuid) and
+# therefore every approved root command.
+
+[Install]
+WantedBy=graphical-session.target

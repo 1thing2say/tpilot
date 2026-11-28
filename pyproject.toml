@@ -1,0 +1,63 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tuxpilot"
+version = "0.1.0"
+description = "Distro-agnostic Linux AI sysadmin assistant: MCP diagnostics with Polkit-gated human approval"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "TuxPilot contributors" }]
+requires-python = ">=3.11"
+keywords = ["linux", "sysadmin", "mcp", "llm", "gtk", "polkit", "troubleshooting"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: X11 Applications :: GTK",
+    "Intended Audience :: System Administrators",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: System :: Systems Administration",
+]
+# PyGObject / GTK4 / Libadwaita are intentionally NOT listed: they come from the
+# distro (python3-gi, gir1.2-gtk-4.0, gir1.2-adw-1) via a --system-site-packages venv.
+# mcp is pinned to 1.x because TuxPilot uses mcp.server.fastmcp.FastMCP, which
+# was renamed in mcp 2.x.
+dependencies = [
+    "mcp>=1.2,<2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-asyncio>=0.23"]
+
+[project.scripts]
+tuxpilot = "tuxpilot.cli:main"
+tuxpilot-cli = "tuxpilot.cli:main"
+tuxpilot-mcp = "tuxpilot.mcp_server:main"
+tuxpilot-ui = "tuxpilot.ui_gtk:main"
+
+# Third-party packages (tuxpilot-docker, tuxpilot-zfs, ...) register here.
+# The core ships no external plugins; this table documents the group name.
+[project.entry-points."tuxpilot.plugins"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+# Installed to <prefix>/share/tuxpilot for wheel installs; source checkouts and
+# editable installs read ./data directly (see tuxpilot.cli.find_data_file).
+[tool.setuptools.data-files]
+"share/tuxpilot" = [
+    "data/org.tuxpilot.pkexec.policy",
+    "data/tuxpilot-ui.service",
+    "data/config.example.toml",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+filterwarnings = ["error"]
